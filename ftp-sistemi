@@ -1,0 +1,77 @@
+<!DOCTYPE html><html lang="az"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fərdi Tədris Planı</title>
+<style>
+:root{--b:#1d4ed8;--g:#e5e7eb;--t:#111827}*{box-sizing:border-box}body{margin:0;font:15px system-ui,Segoe UI,Arial;color:var(--t);background:#f3f4f6}
+#app{max-width:1100px;margin:auto;padding:12px}#print{display:none}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;position:sticky;top:0;background:#fff;padding:10px 12px;border-bottom:1px solid var(--g);z-index:5;margin:-12px -12px 12px}.sp{flex:1}
+section,.card{background:#fff;border:1px solid var(--g);border-radius:10px;padding:14px;margin-bottom:14px}h2{margin:0 0 10px;font-size:17px}h3{margin:10px 0 6px}
+label{display:block;font-size:12px;color:#4b5563;margin:4px 0}input,textarea,select{width:100%;padding:7px;border:1px solid #cbd5e1;border-radius:6px;font:inherit;margin-top:2px}textarea{min-height:56px;resize:vertical}
+button{padding:7px 12px;border:1px solid #cbd5e1;background:#fff;border-radius:6px;cursor:pointer;font:inherit}button:hover{background:#f1f5f9}.pri{background:var(--b);color:#fff;border-color:var(--b)}.pri:hover{background:#1e40af}
+.x{color:#b91c1c;padding:4px 8px}.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.row{display:flex;gap:6px;align-items:end}.row label{flex:1}
+.lg{display:grid;grid-template-columns:150px 140px 1fr auto;gap:6px;margin:4px 0}.long{border-left:4px solid var(--b);padding-left:10px;margin:10px 0}.sg{background:#f8fafc;border:1px solid var(--g);border-radius:8px;padding:10px;margin:8px 0}
+.mon{margin-top:8px;font-size:13px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #999;padding:5px;text-align:left;vertical-align:top;font-size:13px}
+.pb{height:8px;background:var(--g);border-radius:4px;min-width:90px}.pb i{display:block;height:100%;background:#16a34a;border-radius:4px}.c{text-align:center}
+#print th{background:#eee;width:30%}#print table.g th{width:auto}#print h1{text-align:center;font-size:18px}
+@media print{body{background:#fff}#app{display:none!important}#print{display:block;font-size:12px}#print table{page-break-inside:auto}tr{page-break-inside:avoid}}
+</style></head><body><div id="app"></div><div id="print"></div>
+<script>
+let T=localStorage.t,U=JSON.parse(localStorage.u||'null'),P,PID;
+const $=s=>document.querySelector(s),ST=['Başlanmayıb','Davam edir','Nail olunub'];
+const S1=['Azərbaycan dili','Riyaziyyat','Həyat bilgisi','İnformatika','Texnologiya','Təsviri incəsənət','Xarici dil','Musiqi','Fiziki tərbiyə'];
+const S2=['Azərbaycan dili','Riyaziyyat','Təbiət','İnformatika','Texnologiya','Təsviri incəsənət','Xarici dil','Musiqi','Fiziki tərbiyə','Ədəbiyyat','Fizika','Kimya','Biologiya','Coğrafiya','Azərbaycan tarixi','Ümumi tarix','İkinci xarici dil','Çağırışaqədərki hazırlıq'];
+const FL=[['name','Ad, soyad'],['cls','Sinif'],['school','Məktəb'],['dob','Doğum tarixi','date'],['diag','Diaqnoz'],['devices','Dəstək cihazları (eynək, eşitmə cihazı və s.)'],['health','Sağlamlıq üçün vacib məlumatlar'],['start','FTP başlama tarixi','date'],['end','FTP bitmə tarixi','date'],['mother','Ana (ad, soyad)'],['father','Ata (ad, soyad)'],['other','Digər qanuni nümayəndə'],['phone','Telefon'],['addr','Ev ünvanı']];
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const g=p=>p.split('.').reduce((o,k)=>o?.[k],P);
+const set=(p,v)=>{const k=p.split('.'),l=k.pop();k.reduce((o,x)=>o[x],P)[l]=v};
+const I=(p,t='text')=>`<input type="${t}" value="${esc(g(p))}" oninput="set('${p}',this.value)">`;
+const A=p=>`<textarea oninput="set('${p}',this.value)">${esc(g(p))}</textarea>`;
+const F=(l,x)=>`<label>${l}${x}</label>`;
+const gs=k=>k.log?.length?+k.log.at(-1).st:0;
+const shorts=p=>p.subjects.flatMap(s=>s.long.flatMap(l=>l.short));
+const pct=p=>{const a=shorts(p);return a.length?Math.round(a.filter(k=>gs(k)==2).length/a.length*100):0};
+async function api(m,u,b){const r=await fetch('/api/'+u,{method:m,headers:{'Content-Type':'application/json',Authorization:'Bearer '+T},body:b?JSON.stringify(b):undefined});
+ const j=await r.json().catch(()=>({}));if(r.status==401&&u!='login'){out();throw new Error('Sessiya bitdi')}if(!r.ok)throw new Error(j.error||'Xəta');return j}
+const out=()=>{localStorage.clear();T=U=null;login()};
+function login(){$('#app').innerHTML=`<div class=card style="max-width:380px;margin:12vh auto"><h2>Fərdi Tədris Planı sistemi</h2>${F('İstifadəçi adı','<input id=lu>')}${F('Parol','<input id=lp type=password onkeydown="event.key==\'Enter\'&&doLogin()">')}<p><button class=pri onclick="doLogin()">Daxil ol</button></p></div>`}
+async function doLogin(){try{const j=await api('POST','login',{username:$('#lu').value,password:$('#lp').value});T=j.token;U=j.user;localStorage.t=T;localStorage.u=JSON.stringify(U);list()}catch(e){alert(e.message)}}
+async function list(){const L=await api('GET','plans');$('#app').innerHTML=`<div class=bar><b>${esc(U.name)}</b><span class=sp></span>${U.admin?'<button onclick="schools()">Məktəblər</button>':''}<button class=pri onclick="newPlan()">+ Yeni FTP</button><button onclick="out()">Çıxış</button></div>
+<div class=card><table><tr><th>Şagird</th><th>Sinif</th><th>Tədris ili</th><th>İrəliləyiş</th><th>Yenilənib</th><th></th></tr>${L.map(x=>`<tr><td>${esc(x.data.st.name)}</td><td>${esc(x.data.st.cls)}</td><td>${esc(x.data.year)}</td><td><div class=pb><i style="width:${pct(x.data)}%"></i></div>${pct(x.data)}%</td><td>${new Date(x.updated_at).toLocaleDateString('az')}</td><td><button onclick="open_('${x.id}')">Aç</button> <button class=x onclick="delPlan('${x.id}')">Sil</button></td></tr>`).join('')||'<tr><td colspan=6>Hələ plan yoxdur</td></tr>'}</table></div>`}
+function newPlan(){PID=null;const y=new Date().getFullYear();P={level:'I-IV',year:`${y}/${y+1}`,st:{school:U.name},strengths:'',diff:'',subjects:[],services:[],team:['Direktor müavini','Şagirdin valideyni','Sinif rəhbəri','Müəllim-loqoped','Məktəb psixoloqu'].map(role=>({role,name:''}))};ed()}
+async function open_(id){const j=await api('GET','plans/'+id);PID=id;P=j.data;ed()}
+async function delPlan(id){if(confirm('Plan həmişəlik silinsin?')){await api('DELETE','plans/'+id);list()}}
+async function save(){try{if(PID)await api('PUT','plans/'+PID,{data:P});else PID=(await api('POST','plans',{data:P})).id;alert('Yadda saxlanıldı')}catch(e){alert(e.message)}}
+const dl=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(P,null,1)],{type:'application/json'}));a.download=(P.st.name||'ftp')+'.json';a.click()};
+function del(p){if(!confirm('Silinsin?'))return;const k=p.split('.'),i=+k.pop();g(k.join('.')).splice(i,1);ed()}
+const addSub=()=>{const n=$('#ns').value.trim();if(n){P.subjects.push({name:n,strengths:'',diff:'',long:[],score:''});ed()}};
+const addLong=i=>{P.subjects[i].long.push({text:'',short:[]});ed()};
+const addShort=p=>{g(p).push({text:'',method:'',materials:'',resp:'',log:[]});ed()};
+const addLog=p=>{g(p).push({date:new Date().toISOString().slice(0,10),st:1,note:''});ed()};
+const addRow=(p,o)=>{g(p).push(o);ed()};
+const rows=(p,cols)=>g(p).map((r,i)=>`<div class=row>${cols.map(([k,l])=>F(l,I(`${p}.${i}.${k}`))).join('')}<button class=x onclick="del('${p}.${i}')">✕</button></div>`).join('');
+function sg(s,l,k){const b=`subjects.${s}.long.${l}.short.${k}`,x=g(b);return `<div class=sg><div class=row>${F(`Qısamüddətli məqsəd ${l+1}.${k+1}`,I(b+'.text'))}<button class=x onclick="del('${b}')">✕</button></div>
+<div class=grid3>${F('Metod və üsullar',A(b+'.method'))}${F('İstifadə olunacaq vəsaitlər',A(b+'.materials'))}${F('Məsul şəxs',I(b+'.resp'))}</div>
+<div class=mon><b>Monitorinq (cari: ${ST[gs(x)]})</b>${x.log.map((e,i)=>`<div class=lg>${I(`${b}.log.${i}.date`,'date')}<select onchange="set('${b}.log.${i}.st',this.value);ed()">${ST.map((n,v)=>`<option value=${v} ${e.st==v?'selected':''}>${n}</option>`).join('')}</select>${I(`${b}.log.${i}.note`)}<button class=x onclick="del('${b}.log.${i}')">✕</button></div>`).join('')}<button onclick="addLog('${b}')">+ Monitorinq qeydi</button></div></div>`}
+function ed(){const y=scrollY;$('#app').innerHTML=`<div class=bar><button onclick="list()">← Siyahı</button><b>${esc(P.st.name)||'Yeni plan'}</b><span class=sp></span><span>${pct(P)}% məqsəd nail olunub</span><button class=pri onclick="save()">Yadda saxla</button><button onclick="pr()">Çap / PDF</button><button onclick="dl()">JSON</button></div>
+<section><h2>I. Şagird haqqında məlumat</h2><div class=grid3>${F('Sinif səviyyəsi',`<select onchange="P.level=this.value;ed()"><option ${P.level=='I-IV'?'selected':''}>I-IV</option><option ${P.level=='V-XI'?'selected':''}>V-XI</option></select>`)}${F('Tədris ili',I('year'))}${FL.map(([k,l,t])=>F(l,I('st.'+k,t))).join('')}</div></section>
+<section><h2>II. Ümumi bilik və bacarıqların səviyyəsi</h2>${F('Güclü tərəflər',A('strengths'))}${F('Çətinliklər',A('diff'))}</section>
+<section><h2>Fənlər üzrə məqsədlər və monitorinq</h2><div class=row>${F('Fənn əlavə et',`<input id=ns list=sl placeholder="Fənn seçin və ya yazın">`)}<datalist id=sl>${(P.level=='I-IV'?S1:S2).map(n=>`<option>${n}`).join('')}</datalist><button class=pri onclick="addSub()">+ Fənn</button></div>
+${P.subjects.map((s,i)=>`<div class=card><div class=row>${F('Fənn',I(`subjects.${i}.name`))}${F('Summativ nəticə (bal)',I(`subjects.${i}.score`,'number'))}<button class=x onclick="del('subjects.${i}')">✕</button></div>
+<div class=grid3>${F('Güclü cəhətləri',A(`subjects.${i}.strengths`))}${F('Çətinlikləri',A(`subjects.${i}.diff`))}</div>
+${s.long.map((l,j)=>`<div class=long><div class=row>${F('Uzunmüddətli məqsəd '+(j+1),I(`subjects.${i}.long.${j}.text`))}<button class=x onclick="del('subjects.${i}.long.${j}')">✕</button></div>${l.short.map((_,k)=>sg(i,j,k)).join('')}<button onclick="addShort('subjects.${i}.long.${j}.short')">+ Qısamüddətli məqsəd</button></div>`).join('')}<button onclick="addLong(${i})">+ Uzunmüddətli məqsəd</button></div>`).join('')}</section>
+<section><h2>IV. Korreksiyaedici iş</h2>${rows('services',[['type','Xidmətin növü'],['name','Məşğələnin adı'],['week','Həftəlik müddət'],['resp','Məsul şəxs']])}<button onclick="addRow('services',{type:'',name:'',week:'',resp:''})">+ Xidmət</button></section>
+<section><h2>V. FTP-ni hazırlayan heyət</h2>${rows('team',[['role','Vəzifə'],['name','Ad, soyad']])}<button onclick="addRow('team',{role:'',name:''})">+ Üzv</button></section>`;scrollTo(0,y)}
+function pr(){const s=P.st,r=(a,b)=>`<tr><th>${a}</th><td>${esc(b)||'&nbsp;'}</td></tr>`;
+ let h=`<h1>FƏRDİ TƏDRİS PLANI</h1><p class=c>${esc(P.year)} tədris ili</p><h3>I - Şagird haqqında məlumat</h3><table>${FL.map(([k,l])=>r(l,s[k])).join('')}</table><h3>II – Şagirdin ümumi bilik və bacarıqlarının səviyyəsi</h3><table>${r('Güclü tərəflər',P.strengths)}${r('Çətinlikləri',P.diff)}</table>
+ <h3>Fənlər üzrə məqsədlər</h3><table class=g><tr><th>Fənn, bilik və bacarıqlar</th><th>Uzunmüddətli məqsəd</th><th>Qısamüddətli məqsəd</th><th>Metod və üsullar</th><th>Vəsaitlər</th><th>Məsul şəxs</th><th>Status</th></tr>`;
+ P.subjects.forEach(b=>{const n=Math.max(1,b.long.reduce((a,l)=>a+Math.max(1,l.short.length),0));let f=1;
+  (b.long.length?b.long:[{text:'',short:[]}]).forEach(l=>{const ss=l.short.length?l.short:[{}];ss.forEach((k,j)=>{h+='<tr>'+(f?`<td rowspan=${n}><b>${esc(b.name)}</b><br>Güclü: ${esc(b.strengths)}<br>Çətinlik: ${esc(b.diff)}</td>`:'')+(j?'':`<td rowspan=${ss.length}>${esc(l.text)}</td>`)+`<td>${esc(k.text)}</td><td>${esc(k.method)}</td><td>${esc(k.materials)}</td><td>${esc(k.resp)}</td><td>${k.log?ST[gs(k)]:''}</td></tr>`;f=0})})});
+ h+=`</table><h3>III - Qiymətləndirmə nəticələri</h3><table class=g><tr><th>Tədris fənləri</th><th>Qısamüddətli məqsədlərə nail olunduğunu təsdiqləyən göstəricilər</th><th>Summativ nəticə (bal)</th></tr>${P.subjects.map(b=>`<tr><td>${esc(b.name)}</td><td>${b.long.flatMap(l=>l.short).map(k=>esc(k.text)).join('<br>')}</td><td>${esc(b.score)}</td></tr>`).join('')}</table>
+ <h3>IV - Korreksiyaedici iş</h3><table class=g><tr><th>Xidmətin növü</th><th>Məşğələnin adı</th><th>Həftəlik müddət</th><th>Məsul şəxs</th></tr>${P.services.map(x=>`<tr><td>${esc(x.type)}</td><td>${esc(x.name)}</td><td>${esc(x.week)}</td><td>${esc(x.resp)}</td></tr>`).join('')}</table>
+ <h3>V - FTP-ni hazırlayan heyət</h3><table class=g><tr><th>Vəzifəsi</th><th>Adı, soyadı</th><th>İmza</th></tr>${P.team.map(x=>`<tr><td>${esc(x.role)}</td><td>${esc(x.name)}</td><td>&nbsp;</td></tr>`).join('')}</table><p><b>Təsdiq edirəm:</b> Direktor: ____________ &nbsp; ..... / ..... / 20.....</p>`;
+ $('#print').innerHTML=h;print()}
+async function schools(){const L=await api('GET','schools');$('#app').innerHTML=`<div class=bar><button onclick="list()">← Geri</button><b>Məktəblər</b></div><div class=card><h2>Yeni məktəb</h2><div class=grid3>${F('Məktəb adı','<input id=sn>')}${F('İstifadəçi adı','<input id=su>')}${F('Parol','<input id=sp>')}</div><p><button class=pri onclick="addSchool()">Əlavə et</button></p></div>
+<div class=card><table><tr><th>Məktəb</th><th>İstifadəçi</th><th></th></tr>${L.map(x=>`<tr><td>${esc(x.name)}</td><td>${esc(x.username)}</td><td>${x.is_admin?'':`<button onclick="pw('${x.id}')">Parolu dəyiş</button> <button class=x onclick="delS('${x.id}')">Sil</button>`}</td></tr>`).join('')}</table></div>`}
+async function addSchool(){try{await api('POST','schools',{name:$('#sn').value,username:$('#su').value,password:$('#sp').value});schools()}catch(e){alert(e.message)}}
+async function pw(id){const p=prompt('Yeni parol:');if(p){await api('PUT','schools/'+id,{password:p});alert('Dəyişdirildi')}}
+async function delS(id){if(confirm('Məktəb və onun bütün planları silinsin?')){await api('DELETE','schools/'+id);schools()}}
+T?list().catch(login):login();
+</script></body></html>
