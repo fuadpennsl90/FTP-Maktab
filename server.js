@@ -12,6 +12,7 @@ const ok=x=>{if(x.error)throw x.error;return x.data};
 const plan=async q=>{const p=ok(await db.from('plans').select('*,schools(name)').eq('id',q.params.id).single());if(!q.u.admin&&p.school_id!==q.u.id)throw new Error('İcazə yoxdur');return p};
 const editable=p=>!p.status||['draft','returned'].includes(p.status);
 const slim=x=>{if(x.data){delete x.data.stamp;if(x.data.sign)x.data.sign={name:x.data.sign.name}}return x};
+const sv=v=>v!==null&&typeof v==='object'?JSON.stringify(v):String(v??'');
 const gp=(o,t)=>t.split('.').reduce((a,k)=>a?.[k],o);
 const LOCK={error:'Plan təsdiq prosesindədir və ya təsdiqlənib, dəyişmək olmaz'};
 app.post('/api/login',W(async(q,r)=>{
@@ -24,7 +25,7 @@ app.get('/api/plans/:id',auth,W(async(q,r)=>r.json(await plan(q))));
 app.post('/api/plans',auth,W(async(q,r)=>{if(q.u.admin)return r.status(403).json({error:'İcazə yoxdur'});r.json(ok(await db.from('plans').insert({school_id:q.u.id,data:q.body.data}).select('id').single()))}));
 app.put('/api/plans/:id',auth,W(async(q,r)=>{const p=await plan(q);if(q.u.admin||!editable(p))return r.status(403).json(LOCK);
   ok(await db.from('plans').update({data:q.body.data,updated_at:new Date()}).eq('id',p.id));
-  const ns=ok(await db.from('notes').select('id,target,snap').eq('plan_id',p.id)),old=ns.filter(n=>n.snap!=null&&String(gp(q.body.data,n.target)??'')!==n.snap).map(n=>n.id);
+  const ns=ok(await db.from('notes').select('id,target,snap').eq('plan_id',p.id)),old=ns.filter(n=>n.snap!=null&&sv(gp(q.body.data,n.target))!==n.snap).map(n=>n.id);
   if(old.length)ok(await db.from('notes').delete().in('id',old));r.json({ok:1,cleared:old.length})}));
 app.delete('/api/plans/:id',auth,W(async(q,r)=>{const p=await plan(q);if(q.u.admin||!editable(p))return r.status(403).json(LOCK);ok(await db.from('plans').delete().eq('id',p.id));r.json({ok:1})}));
 app.post('/api/plans/:id/signed',auth,express.raw({type:()=>true,limit:'12mb'}),W(async(q,r)=>{
@@ -34,7 +35,7 @@ app.post('/api/plans/:id/signed',auth,express.raw({type:()=>true,limit:'12mb'}),
   ok(await db.storage.from('signed').upload(path,q.body,{contentType:q.headers['content-type']||'application/octet-stream'}));
   ok(await db.from('plans').update({status:'submitted',signed_path:path,signed_name:name,updated_at:new Date()}).eq('id',p.id));r.json({ok:1})}));
 app.put('/api/plans/:id/monitoring',auth,W(async(q,r)=>{const p=await plan(q);if(q.u.admin)return r.status(403).json({error:'İcazə yoxdur'});const L=q.body.logs||[];
-  p.data.subjects.forEach((b,i)=>b.long.forEach((l,j)=>l.short.forEach((k,m)=>{const a=L[i]?.[j]?.[m];if(Array.isArray(a))k.log=a.slice(0,500).map(e=>({date:String(e.date||'').slice(0,10),st:[0,1,2].includes(+e.st)?+e.st:0,note:String(e.note||'').slice(0,500)}))})));
+  p.data.subjects.forEach((b,i)=>b.long.forEach((l,j)=>l.short.forEach((k,m)=>{const a=L[i]?.[j]?.[m];if(a&&Array.isArray(a.log)){k.next=String(a.next||'').slice(0,10);k.log=a.log.slice(0,500).map(e=>({date:String(e.date||'').slice(0,10),st:[0,1,2].includes(+e.st)?+e.st:0,note:String(e.note||'').slice(0,500)}))}})));
   ok(await db.from('plans').update({data:p.data,updated_at:new Date()}).eq('id',p.id));r.json({ok:1})}));
 app.post('/api/plans/:id/submit',auth,W(async(q,r)=>{const p=await plan(q);if(q.u.admin||!editable(p))return r.status(403).json(LOCK);
   if(!p.data?.sign?.img)return r.status(400).json({error:'Onlayn imza yoxdur'});
