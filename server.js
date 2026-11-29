@@ -33,6 +33,9 @@ app.post('/api/plans/:id/signed',auth,express.raw({type:()=>true,limit:'12mb'}),
   const name=String(q.query.name||'fayl'),path=`${p.id}/${Date.now()}-${name.replace(/[^\w.\-]/g,'_')}`;
   ok(await db.storage.from('signed').upload(path,q.body,{contentType:q.headers['content-type']||'application/octet-stream'}));
   ok(await db.from('plans').update({status:'submitted',signed_path:path,signed_name:name,updated_at:new Date()}).eq('id',p.id));r.json({ok:1})}));
+app.put('/api/plans/:id/monitoring',auth,W(async(q,r)=>{const p=await plan(q);if(q.u.admin)return r.status(403).json({error:'İcazə yoxdur'});const L=q.body.logs||[];
+  p.data.subjects.forEach((b,i)=>b.long.forEach((l,j)=>l.short.forEach((k,m)=>{const a=L[i]?.[j]?.[m];if(Array.isArray(a))k.log=a.slice(0,500).map(e=>({date:String(e.date||'').slice(0,10),st:[0,1,2].includes(+e.st)?+e.st:0,note:String(e.note||'').slice(0,500)}))})));
+  ok(await db.from('plans').update({data:p.data,updated_at:new Date()}).eq('id',p.id));r.json({ok:1})}));
 app.post('/api/plans/:id/submit',auth,W(async(q,r)=>{const p=await plan(q);if(q.u.admin||!editable(p))return r.status(403).json(LOCK);
   if(!p.data?.sign?.img)return r.status(400).json({error:'Onlayn imza yoxdur'});
   ok(await db.from('plans').update({status:'submitted',signed_path:null,signed_name:null,updated_at:new Date()}).eq('id',p.id));r.json({ok:1})}));
