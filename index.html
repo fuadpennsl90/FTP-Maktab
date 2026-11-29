@@ -1,18 +1,38 @@
-<!DOCTYPE html><html lang="az"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fərdi Tədris Planı</title>
+<!DOCTYPE html><html lang="az"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fərdi Tədris Planı</title><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&subset=latin-ext&display=swap" rel="stylesheet">
 <style>
-:root{--b:#1d4ed8;--g:#e5e7eb;--t:#111827}*{box-sizing:border-box}body{margin:0;font:15px system-ui,Segoe UI,Arial;color:var(--t);background:#f3f4f6}
-#app{max-width:1100px;margin:auto;padding:12px}#print{display:none}
-.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;position:sticky;top:0;background:#fff;padding:10px 12px;border-bottom:1px solid var(--g);z-index:5;margin:-12px -12px 12px}.sp{flex:1}
-section,.card{background:#fff;border:1px solid var(--g);border-radius:10px;padding:14px;margin-bottom:14px}h2{margin:0 0 10px;font-size:17px}h3{margin:10px 0 6px}
-label{display:block;font-size:12px;color:#4b5563;margin:4px 0}input,textarea,select{width:100%;padding:7px;border:1px solid #cbd5e1;border-radius:6px;font:inherit;margin-top:2px}textarea{min-height:56px;resize:vertical}
-button{padding:7px 12px;border:1px solid #cbd5e1;background:#fff;border-radius:6px;cursor:pointer;font:inherit}button:hover{background:#f1f5f9}.pri{background:var(--b);color:#fff;border-color:var(--b)}.pri:hover{background:#1e40af}
-.x{color:#b91c1c;padding:4px 8px}.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.row{display:flex;gap:6px;align-items:end}.row label{flex:1}
-.lg{display:grid;grid-template-columns:150px 140px 1fr auto;gap:6px;margin:4px 0}.long{border-left:4px solid var(--b);padding-left:10px;margin:10px 0}.sg{background:#f8fafc;border:1px solid var(--g);border-radius:8px;padding:10px;margin:8px 0}
-.mon{margin-top:8px;font-size:13px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #999;padding:5px;text-align:left;vertical-align:top;font-size:13px}
-.pb{height:8px;background:var(--g);border-radius:4px;min-width:90px}.pb i{display:block;height:100%;background:#16a34a;border-radius:4px}.c{text-align:center}
-#print th{background:#eee;width:30%}#print table.g th{width:auto}#print h1{text-align:center;font-size:18px}
-@media print{body{background:#fff}#app{display:none!important}#print{display:block;font-size:12px}#print table{page-break-inside:auto}tr{page-break-inside:avoid}}
-.fs{border:0;padding:0;margin:0;min-width:0}.hl{background:#fde68a!important}.bd{padding:2px 8px;border-radius:10px;font-size:12px;background:#e5e7eb}.bd.submitted{background:#fef3c7}.bd.approved{background:#bbf7d0}.bd.returned{background:#fecaca}.rvw{display:grid;grid-template-columns:3fr 1fr;gap:12px;align-items:start}@media(max-width:900px){.rvw{grid-template-columns:1fr}}.dc{overflow:auto}.dc [data-k]{cursor:pointer}.dc [data-k]:hover{outline:2px solid #f59e0b}.dc h1,#print h1{text-align:center;font-size:18px}.dc th{background:#eee}.sub td{text-align:center;font-weight:bold;background:#f3f4f6}.nt{border-bottom:1px solid var(--g);padding:6px 0;font-size:13px}#md{position:fixed;inset:0;background:#0006;display:flex;align-items:center;justify-content:center;z-index:20}.mb{background:#fff;padding:16px;border-radius:10px;width:min(420px,92vw)}@page{size:A4 landscape;margin:10mm}
+:root{--p:#6366f1;--v:#8b5cf6;--k:#ec4899;--c:#06b6d4;--t:#1e1b4b;--m:#6b7280;--grad:linear-gradient(135deg,#6366f1,#8b5cf6 50%,#ec4899)}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 Inter,system-ui,'Segoe UI',Arial;color:var(--t);background:#f5f3ff;background-image:radial-gradient(at 8% 5%,#c7d2fe 0,transparent 45%),radial-gradient(at 92% 8%,#fbcfe8 0,transparent 45%),radial-gradient(at 50% 100%,#a5f3fc 0,transparent 50%);background-attachment:fixed;min-height:100vh}
+#app{max-width:1150px;margin:auto;padding:14px}#print{display:none}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;position:sticky;top:8px;background:#ffffffc4;backdrop-filter:blur(14px);padding:10px 14px;border:1px solid #fff;border-radius:16px;box-shadow:0 8px 30px #6366f133;z-index:5;margin-bottom:16px}
+.bar>b{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;font-size:16px}.sp{flex:1}
+section,.card{background:#ffffffe8;border:1px solid #fff;border-radius:18px;padding:18px;margin-bottom:16px;box-shadow:0 10px 30px #6366f122}
+section>h2,.card>h2{margin:0 0 12px;font-size:17px;padding-left:12px;border-left:5px solid;border-image:linear-gradient(#6366f1,#ec4899) 1}
+h3{margin:12px 0 6px}a{color:var(--p)}
+label{display:block;font-size:12px;font-weight:600;color:#4338ca;margin:6px 0}
+input,textarea,select{width:100%;padding:9px 11px;border:1.5px solid #e0e7ff;border-radius:10px;font:inherit;margin-top:3px;background:#fff;transition:.15s}
+input:focus,textarea:focus,select:focus{outline:0;border-color:var(--v);box-shadow:0 0 0 4px #8b5cf622}textarea{min-height:58px;resize:vertical}
+button{padding:8px 14px;border:1.5px solid #e0e7ff;background:#fff;border-radius:10px;cursor:pointer;font:inherit;font-weight:600;color:#4338ca;transition:.15s}button:hover{background:#eef2ff;transform:translateY(-1px)}
+.pri{background:var(--grad);color:#fff;border:0;box-shadow:0 6px 16px #8b5cf655}.pri:hover{background:var(--grad);filter:brightness(1.08);box-shadow:0 8px 22px #ec489955}
+.x{color:#e11d48;padding:5px 10px;border-color:#ffe4e6}.x:hover{background:#fff1f2}
+.fs{border:0;padding:0;margin:0;min-width:0}.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.row{display:flex;gap:6px;align-items:end}.row label{flex:1}.lg{display:grid;grid-template-columns:150px 140px 1fr auto;gap:6px;margin:4px 0}
+.long{border-left:4px solid var(--v);padding-left:12px;margin:12px 0}
+.sg{background:linear-gradient(135deg,#eef2ff,#fdf2f8);border:1px solid #e0e7ff;border-radius:14px;padding:12px;margin:10px 0}.mon{margin-top:8px;font-size:13px}
+.pb{height:9px;background:#e0e7ff;border-radius:6px;min-width:90px;overflow:hidden}.pb i{display:block;height:100%;background:linear-gradient(90deg,#06b6d4,#22c55e);border-radius:6px}
+#app table{border-collapse:separate;border-spacing:0;width:100%}
+#app th{background:linear-gradient(135deg,#eef2ff,#fce7f3);color:#4338ca;font-size:12px;text-transform:uppercase;letter-spacing:.03em}
+#app th,#app td{padding:9px 10px;text-align:left;vertical-align:top;border-bottom:1px solid #eef2ff;font-size:14px}#app tr:hover td{background:#faf5ff}
+.bd{padding:3px 10px;border-radius:20px;font-size:12px;font-weight:700;background:#e0e7ff;color:#4338ca}.bd.submitted{background:#fef3c7;color:#b45309}.bd.approved{background:#bbf7d0;color:#166534}.bd.returned{background:#fecdd3;color:#9f1239}
+.login{max-width:400px;margin:10vh auto;text-align:center;padding:30px}.logo{width:64px;height:64px;margin:0 auto 10px;border-radius:20px;background:var(--grad);display:grid;place-items:center;font-size:30px;box-shadow:0 10px 25px #8b5cf666}
+.brand{margin:0;font-size:24px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}.login p{color:var(--m);margin:4px 0 14px}.login label{text-align:left}.login .pri{width:100%;padding:11px}
+.hl{background:#fde68a!important}.rvw{display:grid;grid-template-columns:3fr 1fr;gap:12px;align-items:start}@media(max-width:900px){.rvw{grid-template-columns:1fr}.lg{grid-template-columns:1fr}}
+.dc{overflow:auto}.dc [data-k]{cursor:pointer}.dc [data-k]:hover{outline:2px solid #f59e0b}.dc h1,#print h1{text-align:center;font-size:18px}.c{text-align:center}
+#app .dc table{border-collapse:collapse;margin-bottom:12px}#app .dc th{background:#eef2ff;color:#1e1b4b;text-transform:none;letter-spacing:0;font-size:13px}#app .dc th,#app .dc td{border:1px solid #c7d2fe;font-size:13px}#app .dc tr:hover td{background:none}
+.sub td{text-align:center;font-weight:700;background:#f5f3ff}.nt{border-bottom:1px solid #eef2ff;padding:8px 0;font-size:13px}
+#md{position:fixed;inset:0;background:#1e1b4b88;backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;z-index:20}.mb{background:#fff;padding:20px;border-radius:18px;width:min(420px,92vw);box-shadow:0 20px 60px #0004}
+#print table{border-collapse:collapse;width:100%}#print th,#print td{border:1px solid #444;padding:5px;text-align:left;vertical-align:top;font-size:12px}#print th{background:#eee;width:30%}#print table.g th{width:auto}
+@page{size:A4 landscape;margin:10mm}@media print{body{background:#fff}#app{display:none!important}#print{display:block}tr{page-break-inside:avoid}}
 </style></head><body><div id="app"></div><div id="print"></div>
 <script>
 let M={},N={},NL=[],AF='',T=localStorage.t,U=JSON.parse(localStorage.u||'null'),P,PID;
@@ -33,8 +53,8 @@ const pct=p=>{const a=shorts(p);return a.length?Math.round(a.filter(k=>gs(k)==2)
 async function api(m,u,b){const r=await fetch('/api/'+u,{method:m,headers:{'Content-Type':'application/json',Authorization:'Bearer '+T},body:b?JSON.stringify(b):undefined});
  const j=await r.json().catch(()=>({}));if(r.status==401&&u!='login'){out();throw new Error('Sessiya bitdi')}if(!r.ok)throw new Error(j.error||'Xəta');return j}
 const out=()=>{localStorage.clear();T=U=null;login()};
-function login(){$('#app').innerHTML=`<div class=card style="max-width:380px;margin:12vh auto"><h2>Fərdi Tədris Planı sistemi</h2>${F('İstifadəçi adı','<input id=lu>')}${F('Parol','<input id=lp type=password onkeydown="event.key==\'Enter\'&&doLogin()">')}<p><button class=pri onclick="doLogin()">Daxil ol</button></p></div>`}
-async function doLogin(){try{const j=await api('POST','login',{username:$('#lu').value,password:$('#lp').value});T=j.token;U=j.user;localStorage.t=T;localStorage.u=JSON.stringify(U);list()}catch(e){alert(e.message)}}
+function login(){$('#app').innerHTML=`<div class="card login"><div class=logo>📘</div><h1 class=brand>Fərdi Tədris Planı</h1><p>Xüsusi təhsil idarəetmə sistemi</p>${F('İstifadəçi adı','<input id=lu>')}${F('Parol','<input id=lp type=password onkeydown="event.key==\'Enter\'&&doLogin()">')}<p><button class=pri onclick="doLogin()">Daxil ol</button></p></div>`}
+async function doLogin(){try{const j=await api('POST','login',{username:$('#lu').value,password:$('#lp').value});T=j.token;U=j.user;localStorage.t=T;localStorage.u=JSON.stringify(U);await list()}catch(e){alert(e.message);localStorage.clear();T=U=null}}
 async function list(){if(U.admin)return adminList();const L=await api('GET','plans');$('#app').innerHTML=`<div class=bar><b>${esc(U.name)}</b><span class=sp></span>${U.admin?'<button onclick="schools()">Məktəblər</button>':''}<a href="/numune.pdf" target=_blank><button>📄 Nümunə və təlimat</button></a><button class=pri onclick="newPlan()">+ Yeni FTP</button><button onclick="out()">Çıxış</button></div>
 <div class=card><table><tr><th>Şagird</th><th>Sinif</th><th>Tədris ili</th><th>İrəliləyiş</th><th>Status</th><th>Yenilənib</th><th></th></tr>${L.map(x=>`<tr><td>${esc(x.data.st.name)}</td><td>${esc(x.data.st.cls)}</td><td>${esc(x.data.year)}</td><td><div class=pb><i style="width:${pct(x.data)}%"></i></div>${pct(x.data)}%</td><td>${SB(x.status)}</td><td>${new Date(x.updated_at).toLocaleDateString('az')}</td><td><button onclick="open_('${x.id}')">Aç</button> <button class=x onclick="delPlan('${x.id}')">Sil</button></td></tr>`).join('')||'<tr><td colspan=7>Hələ plan yoxdur</td></tr>'}</table></div>`}
 function newPlan(){PID=null;M={status:'draft'};N={};NL=[];const y=new Date().getFullYear();P={level:'I-IV',year:`${y}/${y+1}`,st:{school:U.name},strengths:'',diff:'',subjects:[],services:[],team:['Direktor müavini','Şagirdin valideyni','Sinif rəhbəri','Müəllim-loqoped','Məktəb psixoloqu'].map(role=>({role,name:''}))};ed()}
